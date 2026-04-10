@@ -1,0 +1,31 @@
+name: Lotus Garden Bot Auto Run
+
+on:
+  schedule:
+    # 한국 시간 오전 10시는 영국 시간(UTC)으로 오전 1시입니다.
+    - cron: '0 1 * * *'
+  workflow_dispatch: # 선생님이 원할 때 '수동 실행' 버튼을 누를 수 있게 해주는 마법의 주문입니다.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: Run bot
+        env: # 아까 4개의 금고에 넣어둔 열쇠들을 로봇에게 쥐여줍니다.
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DATABASE_ID: ${{ secrets.DATABASE_ID }}
+        run: python bot_test.py
