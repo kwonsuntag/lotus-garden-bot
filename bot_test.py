@@ -1,10 +1,9 @@
 import requests
 from bs4 import BeautifulSoup
-from datetime import datetime
+from datetime import datetime, timezone, timedelta # 시간에 관련된 도구를 더 추가했습니다.
 import re
-import os # 깃허브 금고를 열기 위한 마법 도구 추가
+import os 
 
-# 1. 내 정보 입력 (진짜 비밀번호는 지우고, 깃허브 금고에서 꺼내오도록 설정!)
 TELEGRAM_TOKEN = os.environ.get('TELEGRAM_TOKEN')
 CHAT_ID = os.environ.get('CHAT_ID')
 NOTION_TOKEN = os.environ.get('NOTION_TOKEN')
@@ -21,7 +20,6 @@ try:
     response = requests.get(weather_url, headers=headers)
     soup = BeautifulSoup(response.text, 'html.parser')
     
-    # 텍스트에서 숫자(온도)만 깔끔하게 추출합니다.
     temp_raw = soup.select_one('.tmp').text
     temp_match = re.findall(r"[-+]?\d*\.\d+|\d+", temp_raw)
     temp = float(temp_match[0]) if temp_match else 20.0
@@ -31,9 +29,11 @@ try:
 except Exception as e:
     temp = 20.0
     weather_status = "정보 확인 불가"
-    print(f"⚠️ 날씨 수집 실패 (네트워크 지연): {e}")
+    print(f"⚠️ 날씨 수집 실패: {e}")
 
-today_date = datetime.now().strftime('%Y-%m-%d %H:%M')
+# ★ 여기가 핵심입니다! 로봇에게 한국 시간(KST, UTC+9)을 강제로 알려줍니다.
+KST = timezone(timedelta(hours=9))
+today_date = datetime.now(KST).strftime('%Y-%m-%d %H:%M')
 
 # ---------------------------------------------------------
 # [단계 2] 스마트 조언 만들기
@@ -74,4 +74,4 @@ notion_res = requests.post(notion_url, headers=notion_headers, json=new_page)
 if notion_res.status_code == 200:
     print("🎉 대성공! 텔레그램과 노션에 모두 완벽하게 기록되었습니다.")
 else:
-    print(f"❌ 노션 기록 실패! (에러 코드: {notion_res.status_code})")
+    print(f"❌ 노션 기록 실패! (에러 코드: {notion_res.status_code})")})")
