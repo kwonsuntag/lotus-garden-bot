@@ -74,4 +74,4 @@ notion_res = requests.post(notion_url, headers=notion_headers, json=new_page)
 if notion_res.status_code == 200:
     print("🎉 대성공! 텔레그램과 노션에 모두 완벽하게 기록되었습니다.")
 else:
-    print(f"❌ 노션 기록 실패! (에러 코드: {notion_res.status_code})")})")
+    print(f"❌ 노션 기록 실패! (에러 코드: {notion_res.status_code})")
